@@ -1,0 +1,391 @@
+================================================================================
+FEATURE ENGINEERING MODULE - DOCUMENTATION
+================================================================================
+
+FILE: feature_engineering.py
+PURPOSE: Comprehensive, CV-safe feature engineering for credit risk dataset
+CREATED: December 9, 2025
+
+================================================================================
+1. OVERVIEW
+================================================================================
+
+The CreditRiskFeatureEngineer class provides a complete feature engineering
+pipeline for the Indonesian Credit Risk Prediction dataset. All operations are
+designed to be safe for cross-validation with no data leakage.
+
+Key Design Principles:
+  ✓ CV-Safe: Encoders and transformations are fit on training data and applied
+             to test data, preventing information leakage
+  ✓ Modular: Each feature engineering step is independent
+  ✓ Reproducible: Deterministic transformations
+  ✓ Logged: Detailed output tracking feature creation
+
+================================================================================
+2. FEATURES CREATED
+================================================================================
+
+Total New Features Created: 21
+Total Dataset Columns After FE: 34 (train), 33 (test)
+
+A. DATE FEATURES (6 features)
+────────────────────────────────────────────────────────────────────────────
+Source Column: tanggal_pencairan (parsed as datetime)
+
+1. month (int, 1-12)
+   - Month of year from loan disbursement date
+   - Captures seasonality in loan patterns
+
+2. dayofweek (int, 0-6)
+   - Day of week (0=Monday, 6=Sunday)
+   - Identifies day-of-week patterns in defaults
+
+3. weekofyear (int, 1-53)
+   - Week number within the year
+   - Captures temporal patterns across weeks
+
+4. quarter (int, 1-4)
+   - Quarter of year (Q1, Q2, Q3, Q4)
+   - Identifies quarterly trends
+
+5. day (int, 1-31)
+   - Day of month
+   - Captures end-of-month effects
+
+6. days_since_first (int, ≥0)
+   - Days elapsed since earliest loan in dataset (2022-10-04)
+   - Captures temporal trends and model evolution over time
+   - Range: 0 to 1,120+ days
+
+B. LOG TRANSFORMATIONS (4 features)
+────────────────────────────────────────────────────────────────────────────
+Applied: np.log1p() to handle zeros and extreme outliers
+Original columns were EXTREMELY skewed (skewness: 26-80)
+
+1. log_jumlah_pinjaman
+   - Log transformation of loan amount
+   - Original: highly right-skewed, range 0 to 2.58B
+   - Normalized: better distribution for linear models
+
+2. log_total_pengembalian
+   - Log transformation of total repayment amount
+   - Original: highly right-skewed, range 0 to 2.85B
+   - Helps models capture non-linear relationships
+
+3. log_porsi_pengembalian_lender
+   - Log transformation of lender repayment portion
+   - Original: highly right-skewed, range 0 to 218M
+   - Addresses extreme outliers
+
+4. log_durasi_hari
+   - Log transformation of loan duration in days
+   - Original: right-skewed with range -1 to 1,096
+   - Note: Handles negative values via log1p
+
+C. RATIO FEATURES (2 features)
+────────────────────────────────────────────────────────────────────────────
+Created to capture relative relationships between loan characteristics
+
+1. pengembalian_ratio
+   - Formula: total_pengembalian / (jumlah_pinjaman + 1)
+   - Interpretation: How much was repaid relative to loan amount
+   - Range: 0 to ~2.5
+   - Handling: inf/-inf and nan replaced with 0
+
+2. lender_ratio
+   - Formula: porsi_pengembalian_lender / (jumlah_pinjaman + 1)
+   - Interpretation: Lender's share relative to loan amount
+   - Range: 0 to ~1.0
+   - Handling: inf/-inf and nan replaced with 0
+
+D. FREQUENCY ENCODING (5 features)
+────────────────────────────────────────────────────────────────────────────
+CV-Safe: Frequency counts computed on training data and applied to test
+
+1. provinsi_freq
+   - Source: provinsi (4 unique values)
+   - Encoding: Proportion of samples in each province
+   - Example values: 0.2537 (Jawa Barat), 0.2498 (Jawa Tengah), etc.
+
+2. jenis_pinjaman_freq
+   - Source: jenis_pinjaman (5 unique values)
+   - Encoding: Frequency of each loan type
+   - Example: Modal_Usaha=0.8838, Mikro_UKM=0.0447, etc.
+
+3. sektor_usaha_freq
+   - Source: sektor_usaha (6 unique values)
+   - Encoding: Frequency of each business sector
+   - Example: Jasa=0.1831, Digital=0.1669, etc.
+
+4. pendidikan_freq
+   - Source: pendidikan (4 unique values)
+   - Encoding: Frequency of each education level
+   - Example: SMA=0.4023, S1=0.2996, etc.
+
+5. jenis_jaminan_freq
+   - Source: jenis_jaminan (4 unique values)
+   - Encoding: Frequency of each guarantee type
+   - Example: All ~0.25 (balanced distribution)
+
+E. DURATION BINS (1 feature)
+────────────────────────────────────────────────────────────────────────────
+CV-Safe: Bin edges computed on training data and applied to test
+
+1. durasi_bins
+   - Source: durasi_hari (Duration in days)
+   - Method: Quantile-based binning (equal-frequency)
+   - Categories: Created based on data quartiles
+   - Note: Number of bins may vary if duplicates='drop' is triggered
+   - Current bins: 2 (due to many duplicate values at 7 days)
+
+F. CATEGORICAL INTERACTIONS (3 features)
+────────────────────────────────────────────────────────────────────────────
+CV-Safe: Interactions computed on training data, applied directly to test
+
+1. provinsi_sektor_usaha
+   - Format: "{provinsi}__{sektor_usaha}" (string)
+   - Example: "Jawa Barat__Digital"
+   - Purpose: Captures province-sector specific patterns
+   - Unique combinations: ~24 (4 provinces × 6 sectors)
+
+2. jenis_pinjaman_sektor_usaha
+   - Format: "{jenis_pinjaman}__{sektor_usaha}" (string)
+   - Example: "Modal_Usaha__Digital"
+   - Purpose: Captures loan-type-sector interactions
+   - Unique combinations: ~30 (5 types × 6 sectors)
+
+3. pendidikan_jenis_jaminan
+   - Format: "{pendidikan}__{jenis_jaminan}" (string)
+   - Example: "D3__Sertifikat"
+   - Purpose: Captures education-collateral patterns
+   - Unique combinations: ~16 (4 education levels × 4 jaminan types)
+
+================================================================================
+3. USAGE
+================================================================================
+
+BASIC USAGE:
+─────────────
+
+    from feature_engineering import CreditRiskFeatureEngineer
+    
+    # Initialize engineer
+    fe = CreditRiskFeatureEngineer(verbose=True)
+    
+    # Engineer training data
+    train_df = pd.read_csv('train.csv')
+    train_engineered = fe.engineer_features(train_df, is_train=True)
+    
+    # Engineer test data (uses learned encoders)
+    test_df = pd.read_csv('test.csv')
+    test_engineered = fe.engineer_features(test_df, is_train=False)
+
+
+CROSS-VALIDATION USAGE:
+─────────────────────────
+
+    from sklearn.model_selection import StratifiedKFold
+    from feature_engineering import CreditRiskFeatureEngineer
+    
+    df = pd.read_csv('train.csv')
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    
+    for fold, (train_idx, val_idx) in enumerate(cv.split(df, df['status_gagal_bayar'])):
+        # Create fresh engineer for each fold
+        fe = CreditRiskFeatureEngineer(verbose=False)
+        
+        # Fit on training fold
+        X_train = fe.engineer_features(df.iloc[train_idx], is_train=True)
+        
+        # Apply to validation fold using learned encoders
+        X_val = fe.engineer_features(df.iloc[val_idx], is_train=False)
+        
+        # Train model on X_train, validate on X_val
+        # No leakage!
+
+
+ACCESSING FEATURE LISTS:
+────────────────────────
+
+    fe = CreditRiskFeatureEngineer()
+    feature_dict = fe.get_feature_list()
+    
+    # Returns:
+    # {
+    #   'date_features': [...],
+    #   'log_transforms': [...],
+    #   'ratio_features': [...],
+    #   'frequency_encoding': [...],
+    #   'duration_bins': [...],
+    #   'interactions': [...]
+    # }
+
+================================================================================
+4. DATA LEAKAGE PREVENTION
+================================================================================
+
+All feature engineering is designed to be CV-safe:
+
+✓ FREQUENCY ENCODING
+  - Fit on training fold only
+  - Applied to validation fold using learned frequencies
+  - Zero chance of leakage
+
+✓ DURATION BINS
+  - Bin edges computed from training fold only
+  - Test fold uses pre-computed bin edges
+  - No information from test data used
+
+✓ CATEGORICAL INTERACTIONS
+  - Simple string concatenation (no computation)
+  - No leakage possible
+
+✓ LOG TRANSFORMATIONS
+  - Deterministic function (log1p)
+  - No fitting required
+  - Safe for all data
+
+✓ DATE FEATURES
+  - Deterministic extraction from dates
+  - days_since_first uses global min date (fit once at start)
+  - Safe for all data
+
+✓ RATIO FEATURES
+  - Simple arithmetic operations
+  - No fitting required
+  - Safe for all data
+
+================================================================================
+5. HANDLING MISSING VALUES
+================================================================================
+
+Missing values in input are handled as follows:
+
+Column                    | Missing % | Handling
+─────────────────────────────────────────────────────────────────────────
+total_pengembalian        | 10.32%    | Used in ratios; nan → 0 after division
+porsi_pengembalian_lender |  9.79%    | Used in ratios; nan → 0 after division
+durasi_hari               |  4.00%    | Filled with median for binning
+jenis_pinjaman            |  2.34%    | Original value preserved for interactions
+
+NOTE: Original columns with missing values are preserved. New engineered
+features handle missing values gracefully.
+
+================================================================================
+6. OUTPUT FILES
+================================================================================
+
+The feature engineering pipeline generates:
+
+train_engineered.csv
+  - Shape: 20,012 rows × 34 columns
+  - Size: ~7.8 MB
+  - Contains: All original columns + 21 engineered features
+  - Includes: Target column (status_gagal_bayar)
+
+test_engineered.csv
+  - Shape: 5,003 rows × 33 columns
+  - Size: ~2.0 MB
+  - Contains: All original columns + 21 engineered features
+  - Note: No target column (as expected)
+
+================================================================================
+7. FEATURE STATISTICS
+================================================================================
+
+Date Features:
+  • month: Range 1-12, fairly uniform distribution
+  • dayofweek: Range 0-6, mostly uniform
+  • weekofyear: Range 1-53, varies by year
+  • quarter: Range 1-4, fairly uniform
+  • day: Range 1-31, fairly uniform
+  • days_since_first: Range 0-1120+, increasing over time
+
+Log Transforms:
+  • log_jumlah_pinjaman: ~5-21 (previously 0-2.58B)
+  • log_total_pengembalian: ~0-21 (previously 0-2.85B)
+  • log_porsi_pengembalian_lender: ~0-19 (previously 0-218M)
+  • log_durasi_hari: ~0-6.9 (previously -1-1096)
+
+Ratio Features:
+  • pengembalian_ratio: ~0-2.5 (clipped inf values)
+  • lender_ratio: ~0-1.0 (clipped inf values)
+
+Frequency Encoding:
+  • All features: Range 0.001-1.0
+  • Most common: 0.0254 (Jawa Barat), 0.0447 (Mikro_UKM), etc.
+
+Duration Bins:
+  • Category 1 (very_short): 7 days
+  • Category 2 (short): 7+ days
+  • Note: Heavy concentration at 7 days caused bin merging
+
+Interactions:
+  • All categorical (string values)
+  • Examples: "Jawa Barat__Digital", "Modal_Usaha__Kuliner", etc.
+
+================================================================================
+8. CUSTOMIZATION
+================================================================================
+
+To modify feature engineering, edit the CreditRiskFeatureEngineer class:
+
+A. Add New Log Transforms:
+   In _apply_log_transforms(), add to columns_to_transform list
+
+B. Add New Ratio Features:
+   In _create_ratio_features(), create new ratio and handle edge cases
+
+C. Add New Frequency Encodings:
+   In _frequency_encoding(), add column to columns_to_encode list
+
+D. Add New Date Features:
+   In _create_date_features(), extract new feature from date_col
+
+E. Add New Interactions:
+   In _create_interactions(), add tuple (col1, col2) to interactions list
+
+================================================================================
+9. PERFORMANCE NOTES
+================================================================================
+
+Execution Time:
+  - Training data (20K rows): ~2 seconds
+  - Test data (5K rows): ~0.5 seconds
+  - Total: ~2.5 seconds for full pipeline
+
+Memory Usage:
+  - Input (train.csv): ~11.5 MB
+  - Output (train_engineered.csv): ~7.8 MB
+  - Reason: Text columns replaced with numeric encodings
+
+Computational Complexity:
+  - Date parsing: O(n)
+  - Log transforms: O(n)
+  - Ratio features: O(n)
+  - Frequency encoding: O(n) fit + O(n) apply
+  - Binning: O(n log n) sort + O(n) apply
+  - Interactions: O(n)
+  - Overall: O(n log n) due to binning
+
+================================================================================
+10. INTEGRATION WITH MODELING
+================================================================================
+
+NEXT STEPS:
+1. Load engineered datasets
+2. Select appropriate features for model (avoid original categorical columns)
+3. Apply additional preprocessing (scaling, more encoding if needed)
+4. Use engineered features in cross-validation
+
+RECOMMENDED FEATURE SELECTION:
+  ✓ Use: All log transforms, date features, ratios, frequency encodings
+  ✓ Use: Duration bins, categorical interactions
+  ✓ Drop: Original tanggal_pencairan (redundant with features)
+  ✓ Drop: Original categorical columns if using frequency encoding
+  ✓ Drop: id_transaksi (no predictive value)
+  ✓ Keep: Original numerical columns for baseline comparison
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================

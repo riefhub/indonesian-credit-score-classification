@@ -1,0 +1,321 @@
+================================================================================
+COMPREHENSIVE DATASET DIAGNOSTIC REPORT
+Indonesian Credit Risk Prediction (Kaggle Competition)
+================================================================================
+
+================================================================================
+1. COLUMN NAMES AND DATA TYPES (13 columns total)
+================================================================================
+
+Column 1:  id_transaksi               → Numerical (Integer) - Transaction ID
+Column 2:  tanggal_pencairan          → Categorical/Text - Date column
+Column 3:  provinsi                   → Categorical - Province/Region
+Column 4:  jenis_pinjaman             → Categorical - Loan Type (2.34% missing)
+Column 5:  status_peminjam             → Categorical - Borrower Status
+Column 6:  jumlah_pinjaman             → Numerical (Float) - Loan Amount
+Column 7:  total_pengembalian          → Numerical (Float) - Total Repayment (10.32% missing)
+Column 8:  durasi_hari                 → Numerical (Float) - Duration in Days (4.00% missing)
+Column 9:  porsi_pengembalian_lender   → Numerical (Float) - Lender Repayment Portion (9.79% missing)
+Column 10: sektor_usaha                → Categorical - Business Sector
+Column 11: pendidikan                  → Categorical - Education Level
+Column 12: jenis_jaminan               → Categorical - Guarantee Type
+Column 13: status_gagal_bayar          → Numerical (Integer) - TARGET COLUMN ★
+
+================================================================================
+2. TARGET COLUMN ANALYSIS
+================================================================================
+
+Target Column: status_gagal_bayar (Binary Classification)
+  • Class 0 (No Default):    19,006 samples (94.97%)
+  • Class 1 (Default):        1,006 samples (5.03%)
+  • Imbalance Ratio:          ~19:1 (highly imbalanced)
+
+⚠️  NOTE: This is a highly imbalanced dataset - minority class is only 5%.
+
+================================================================================
+3. MISSING VALUES SUMMARY
+================================================================================
+
+Columns with Missing Data:
+  • total_pengembalian      →  2,065 missing (10.32%) ⚠️
+  • porsi_pengembalian_lender → 1,960 missing (9.79%) ⚠️
+  • durasi_hari             →    800 missing (4.00%)
+  • jenis_pinjaman          →    469 missing (2.34%)
+
+Overall Data Quality:
+  • Total cells in dataset: 260,156
+  • Missing cells: 5,294 (2.03%)
+  • Completeness: 97.97% ✓ (Good)
+
+================================================================================
+4. NUMERICAL COLUMNS - SUMMARY STATISTICS
+================================================================================
+
+Column: id_transaksi
+  • Count: 20,012 | Mean: 10,006.50 | Std: 5,777.11
+  • Range: 1.00 to 20,012.00
+  • Skewness: 0.000 (Symmetric)
+  • Type: Sequential ID - Not useful for prediction
+
+Column: jumlah_pinjaman (Loan Amount)
+  • Count: 20,012 | Mean: 2,098,989 | Std: 24,804,796
+  • Range: 0 to 2,580,849,000
+  • Skewness: 80.001 ⚠️ EXTREMELY SKEWED
+  • Note: Contains zero values and extreme outliers
+
+Column: total_pengembalian (Total Repayment)
+  • Count: 17,947 (2,065 missing) | Mean: 2,273,859 | Std: 29,770,603
+  • Range: 0 to 2,851,838,000
+  • Skewness: 76.997 ⚠️ EXTREMELY SKEWED
+  • Note: Contains zero values and extreme outliers
+
+Column: durasi_hari (Duration in Days)
+  • Count: 19,212 (800 missing) | Mean: 9.04 | Std: 17.73
+  • Range: -1 to 1,096 days
+  • Skewness: 26.926 ⚠️ EXTREMELY SKEWED
+  • Note: Contains negative values (data quality issue?)
+
+Column: porsi_pengembalian_lender (Lender Repayment Portion)
+  • Count: 18,052 (1,960 missing) | Mean: 362,514 | Std: 2,489,810
+  • Range: 0 to 218,267,000
+  • Skewness: 52.487 ⚠️ EXTREMELY SKEWED
+  • Note: Contains zero values and extreme outliers
+
+Column: status_gagal_bayar (TARGET)
+  • Count: 20,012 | Mean: 0.05 | Std: 0.22
+  • Range: 0 to 1 (Binary)
+  • Skewness: 4.117 (Highly skewed toward 0)
+
+================================================================================
+5. CATEGORICAL COLUMNS - VALUE DISTRIBUTION
+================================================================================
+
+Column: tanggal_pencairan (Loan Date)
+  • Unique Values: 631 dates
+  • Range: July 2023 to (approximately late 2023)
+  • Distribution: Fairly uniform across dates
+  • Top dates: 2023-07-16 (256), 2023-07-23 (255), 2023-08-01 (253)
+  • Type: DATE COLUMN - Can be feature engineered
+
+Column: provinsi (Province)
+  • Unique Values: 4 provinces
+  • Distribution: Balanced across all provinces
+    - Jawa Barat:  5,078 (25.37%)
+    - DKI Jakarta: 5,054 (25.25%)
+    - Jawa Tengah: 4,999 (24.98%)
+    - Jawa Timur:  4,881 (24.39%)
+
+Column: jenis_pinjaman (Loan Type)
+  • Unique Values: 5 types (2.34% missing)
+  • Distribution: Highly imbalanced
+    - Modal_Usaha (Business Capital):  17,686 (88.38%) ⚠️ DOMINANT
+    - Mikro_UKM (Micro/SME):              894 (4.47%)
+    - Investasi (Investment):             509 (2.54%)
+    - Multiguna (Multipurpose):           413 (2.06%)
+    - Konsumtif (Consumer):                41 (0.20%)
+
+Column: status_peminjam (Borrower Status)
+  • Unique Values: 2 statuses
+  • Distribution: Highly imbalanced
+    - Peminjam_Berulang (Repeat Borrower): 19,791 (98.90%) ⚠️ DOMINANT
+    - Peminjam_Baru (New Borrower):          221 (1.10%)
+
+Column: sektor_usaha (Business Sector)
+  • Unique Values: 6 sectors
+  • Distribution: Fairly balanced
+    - Jasa (Services):      3,664 (18.31%)
+    - Digital:              3,340 (16.69%)
+    - Kuliner (F&B):        3,337 (16.67%)
+    - Manufaktur:           3,281 (16.40%)
+    - Pertanian (Agri):     3,207 (16.03%)
+    - Perdagangan (Trade):  3,183 (15.91%)
+
+Column: pendidikan (Education Level)
+  • Unique Values: 4 levels
+  • Distribution: Right-skewed toward lower education
+    - SMA (High School):     8,051 (40.23%)
+    - S1 (Bachelor):         5,996 (29.96%)
+    - D3 (Diploma):          4,946 (24.72%)
+    - S2 (Master):           1,019 (5.09%)
+
+Column: jenis_jaminan (Guarantee Type)
+  • Unique Values: 4 types
+  • Distribution: Fairly balanced
+    - BPKB (Vehicle Doc):    5,083 (25.40%)
+    - Tanpa_Jaminan (None):  5,047 (25.22%)
+    - Sertifikat (Property): 4,956 (24.77%)
+    - SK_Pegawai (Employee): 4,926 (24.62%)
+
+================================================================================
+6. CONSTANT & NEAR-CONSTANT COLUMNS
+================================================================================
+
+Constant Columns: None detected ✓
+
+Near-Constant Columns (2-3 unique values):
+  • status_peminjam: 2 values (98.9% is "Repeat Borrower")
+  • status_gagal_bayar: 2 values (94.97% is "No Default") - TARGET column
+
+⚠️  These should be handled carefully in modeling.
+
+================================================================================
+7. DATE/TIME COLUMNS
+================================================================================
+
+Detected Date Column:
+  • tanggal_pencairan (Loan Disbursement Date)
+    - Format: YYYY-MM-DD (text format, not parsed as datetime)
+    - Unique values: 631 dates
+    - Sample: "2023-08-01"
+    
+Suggestions for Feature Engineering:
+  • Extract: Year, Month, Day, Day-of-week
+  • Calculate: Days since first loan, Seasonality indicators
+  • Create: Quarter, Season bins
+
+================================================================================
+8. ID COLUMNS & LEAKAGE DETECTION
+================================================================================
+
+ID Columns Detected:
+  • id_transaksi: All 20,012 values are unique (sequential ID)
+    Action: REMOVE - This is a transaction ID, not predictive
+
+Potential Leakage:
+  • total_pengembalian: Likely contains information about loan outcome
+    Warning: This may be a leakage feature (repayment info after default occurs)
+    Recommendation: Carefully consider if this should be used
+  
+  • porsi_pengembalian_lender: Similar leakage risk
+    Warning: May contain outcome-dependent information
+
+  • No extreme correlations detected with target in preliminary scan
+
+================================================================================
+9. EXTREMELY SKEWED COLUMNS (Require Transformation)
+================================================================================
+
+Columns with Skewness > 2.0:
+  1. jumlah_pinjaman         → Skewness: 80.001 ⚠️⚠️⚠️ SEVERE
+  2. total_pengembalian      → Skewness: 76.997 ⚠️⚠️⚠️ SEVERE
+  3. porsi_pengembalian_lender → Skewness: 52.487 ⚠️⚠️⚠️ SEVERE
+  4. durasi_hari             → Skewness: 26.926 ⚠️⚠️⚠️ SEVERE
+  5. status_gagal_bayar      → Skewness: 4.117 ⚠️ (Expected for binary imbalanced)
+
+Recommended Transformations:
+  • Log transformation (log1p) for financial amounts
+  • Box-Cox transformation as alternative
+  • Binning into categories (low/medium/high)
+  • Quantile normalization
+
+================================================================================
+10. DATA QUALITY ISSUES SUMMARY
+================================================================================
+
+Critical Issues:
+  ⚠️  High class imbalance (5:95) - Consider: SMOTE, class weights, threshold tuning
+  ⚠️  Extreme skewness in financial columns - Requires log/Box-Cox transformation
+  ⚠️  Missing values in 4 columns (up to 10%) - Handle carefully
+  ⚠️  Negative values in durasi_hari - Data quality investigation needed
+
+Moderate Issues:
+  • High cardinality in tanggal_pencairan (631 unique) - Group into time periods
+  • Near-constant status_peminjam (98.9% one class) - May have low predictive power
+  • Zero values in financial columns - May indicate data quality issues
+
+Data Quality Strengths:
+  ✓ No completely constant columns
+  ✓ High completeness (97.97%)
+  ✓ No obvious data leakage (preliminary scan)
+  ✓ Balanced categorical features (mostly)
+
+================================================================================
+11. OVERALL DATASET CHARACTERIZATION
+================================================================================
+
+Dataset Type:
+This is a mixed numerical-categorical, with moderate missing data (~2%), 
+highly imbalanced binary classification dataset for Indonesian credit risk prediction.
+
+Key Statistics:
+  • Total Samples: 20,012
+  • Total Features: 13 (1 ID, 1 Target, 11 Predictive)
+  • Feature Types: 6 numerical, 7 categorical
+  • Target Distribution: 94.97% class 0 | 5.03% class 1
+  • Data Completeness: 97.97%
+  • Time Period: July - December 2023 (approx.)
+
+Primary Use Case:
+Binary classification to predict credit default (status_gagal_bayar) 
+using loan characteristics and borrower information.
+
+Domain Context:
+Indonesian credit/lending dataset with features related to:
+  • Loan characteristics (amount, type, duration, repayment)
+  • Borrower info (status, education, business sector)
+  • Geography (province)
+  • Collateral type (jenis_jaminan)
+
+================================================================================
+12. FEATURE ENGINEERING RECOMMENDATIONS (Pre-Analysis)
+================================================================================
+
+Categories to Explore:
+
+Date Features (from tanggal_pencairan):
+  • Month, Quarter, Day of week, Days since start, Seasonality
+
+Financial Features:
+  • Log transforms: log1p(jumlah_pinjaman), log1p(total_pengembalian)
+  • Ratios: pengembalian_ratio = total_pengembalian / jumlah_pinjaman
+  • Loan-to-borrower ratios
+
+Categorical Interactions:
+  • sektor_usaha × provinsi
+  • jenis_pinjaman × status_peminjam
+  • pendidikan × sektor_usaha
+
+Borrower Risk Signals:
+  • status_peminjam (strong signal: repeat vs new)
+  • pendidikan (education level as proxy)
+  • sektor_usaha (sector risk profile)
+
+Collateral Quality:
+  • jenis_jaminan encoded as risk levels
+
+Temporal Patterns:
+  • Loan duration quartiles (short/medium/long)
+  • Seasonal patterns in default rates
+
+================================================================================
+NEXT STEPS FOR FEATURE ENGINEERING
+================================================================================
+
+1. Decide on leakage handling:
+   - Remove total_pengembalian and porsi_pengembalian_lender if they're outcome-dependent
+   - Or confirm they're available at prediction time
+
+2. Handle missing values:
+   - Imputation strategy for financial columns (0, median, mode?)
+   - Impact analysis on target distribution
+
+3. Transform highly skewed columns:
+   - Apply log1p to jumlah_pinjaman, total_pengembalian, porsi_pengembalian_lender
+
+4. Encode categorical features:
+   - One-hot encoding for low-cardinality features
+   - Target/frequency encoding for high-cardinality features (tanggal_pencairan)
+
+5. Create domain-specific features:
+   - Loan-to-income ratios (if comparable)
+   - Sector risk profiles
+   - Geographic patterns
+
+6. Handle class imbalance:
+   - Stratified cross-validation
+   - SMOTE or class weights during training
+   - Threshold optimization
+
+================================================================================
+END OF DIAGNOSTIC REPORT
+================================================================================
